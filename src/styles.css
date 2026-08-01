@@ -1,40 +1,48 @@
 /* ---------------------------------------------------------------
    Design tokens
-   Palette pulled from the process-flow diagram's own stage colors,
-   so this app reads as a continuation of that artifact, not a
-   separately-invented UI.
+   Axiom Net Zero brand system: deep ink ground, coral as the
+   primary working accent, gold reserved for completion/emphasis.
+   Cormorant Garamond carries the editorial voice (headlines),
+   Syne carries the UI chrome (labels, chips, nav) — the same
+   pairing used across axiomnetzero.org.
    ----------------------------------------------------------------*/
 :root {
-  --ink: #1b1b18;
-  --ink-soft: #6b6558;
-  --paper: #f6f3ec;
-  --paper-raised: #ffffff;
-  --rule: #dad4c4;
-  --rule-strong: #c4bda8;
+  --bg: #0e0d0a;
+  --surface: #17150f;
+  --surface-soft: #1e1b13;
+  --text: #f2ead9;
+  --text-soft: #a89c85;
+  --border: #2c2820;
+  --border-strong: #3c362a;
 
-  --stage-upload: #3e8ede;
-  --stage-upload-soft: #e4f0fc;
-  --stage-languages: #12b886;
-  --stage-languages-soft: #e1f7ef;
-  --stage-approve: #7c6fe0;
-  --stage-approve-soft: #ece9fb;
-  --stage-results: #e1478f;
-  --stage-results-soft: #fbe6f0;
+  --coral: #e2623c;
+  --coral-soft: rgba(226, 98, 60, 0.16);
+  --gold: #c9a227;
+  --gold-soft: rgba(201, 162, 39, 0.16);
 
-  --danger: #c9432f;
-  --danger-soft: #fbe9e6;
+  --stage-upload: var(--coral);
+  --stage-upload-soft: var(--coral-soft);
+  --stage-languages: var(--coral);
+  --stage-languages-soft: var(--coral-soft);
+  --stage-approve: var(--coral);
+  --stage-approve-soft: var(--coral-soft);
+  --stage-results: var(--coral);
+  --stage-results-soft: var(--coral-soft);
 
-  --font-display: "Fraunces", "Iowan Old Style", serif;
+  --danger: #d1493a;
+  --danger-soft: rgba(209, 73, 58, 0.16);
+
+  --font-display: "Cormorant Garamond", "Iowan Old Style", serif;
   --font-body: "Inter", -apple-system, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-ui: "Syne", -apple-system, system-ui, sans-serif;
 
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 26px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 1px 2px rgba(27, 27, 24, 0.04), 0 12px 28px -16px rgba(27, 27, 24, 0.18);
-  --shadow-card-hover: 0 4px 10px -2px rgba(27, 27, 24, 0.1), 0 20px 36px -18px rgba(27, 27, 24, 0.24);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 32px -18px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.4), 0 24px 40px -20px rgba(0, 0, 0, 0.7);
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -54,8 +62,8 @@ body,
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
@@ -67,7 +75,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--coral);
   outline-offset: 2px;
 }
 
@@ -94,7 +102,7 @@ textarea {
 }
 
 .app-header {
-  padding: 32px 32px 24px;
+  padding: 36px 32px 26px;
   border-bottom: none;
   position: relative;
 }
@@ -106,24 +114,27 @@ textarea {
   right: 32px;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--rule) 12%, var(--rule) 88%, transparent);
+  background: linear-gradient(90deg, transparent, var(--border) 12%, var(--border) 88%, transparent);
 }
 
 .app-header .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 11px;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-  margin: 0 0 6px;
+  color: var(--gold);
+  margin: 0 0 8px;
 }
 
 .app-header h1 {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 28px;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 34px;
   margin: 0;
   letter-spacing: -0.01em;
+  color: var(--text);
 }
 
 .app-body {
@@ -146,8 +157,8 @@ textarea {
    Stage rail (mirrors the swimlane diagram)
    ----------------------------------------------------------------*/
 .stage-rail {
-  border-right: none;
-  background: var(--paper-raised);
+  border: 1px solid var(--border);
+  background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: 28px 18px;
@@ -174,10 +185,29 @@ textarea {
   border-radius: var(--radius-pill);
   position: relative;
   transition: background 0.25s var(--ease-soft), transform 0.25s var(--ease-soft);
+  cursor: default;
+}
+
+.stage-node.clickable {
+  cursor: pointer;
+}
+
+.stage-node.clickable:hover {
+  background: var(--surface-soft);
+  transform: translateX(2px);
+}
+
+.stage-node.clickable:focus-visible {
+  outline: 2px solid var(--stage-color, var(--coral));
+  outline-offset: 2px;
+}
+
+.stage-node[aria-disabled="true"] {
+  cursor: not-allowed;
 }
 
 .stage-node.active {
-  background: var(--stage-color-soft, var(--paper));
+  background: var(--stage-color-soft, var(--surface-soft));
   transform: translateX(2px);
 }
 
@@ -186,37 +216,38 @@ textarea {
   height: 11px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--rule-strong);
+  background: var(--border-strong);
   transition: background 0.25s var(--ease-soft), transform 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
 }
 
 .stage-node .label {
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 500;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   white-space: nowrap;
 }
 
 .stage-node.active .label {
-  color: var(--ink);
+  color: var(--text);
   font-weight: 600;
 }
 
 .stage-node.complete .dot {
-  background: var(--stage-color, var(--ink));
+  background: var(--gold);
 }
 
 .stage-node.active .dot {
-  background: var(--stage-color, var(--ink));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--stage-color, var(--ink)) 20%, transparent);
+  background: var(--stage-color, var(--coral));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--stage-color, var(--coral)) 25%, transparent);
 }
 
 .stage-connector {
   width: 1px;
   height: 16px;
-  background: var(--rule);
+  background: var(--border);
   margin-left: 20px;
-  opacity: 0.7;
+  opacity: 0.9;
 }
 
 @media (max-width: 760px) {
@@ -228,10 +259,10 @@ textarea {
 .job-badge {
   margin-top: auto;
   padding-top: 20px;
-  border-top: 1px solid var(--rule);
-  font-family: var(--font-mono);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 @media (max-width: 760px) {
@@ -241,7 +272,7 @@ textarea {
 }
 
 .job-badge .id {
-  color: var(--ink);
+  color: var(--gold);
   display: block;
   margin-top: 2px;
 }
@@ -252,7 +283,8 @@ textarea {
 .stage-panel {
   padding: 44px 44px 40px;
   max-width: 720px;
-  background: var(--paper-raised);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
@@ -287,27 +319,29 @@ textarea {
 }
 
 .stage-chip {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 11px;
-  padding: 3px 8px;
+  font-weight: 600;
+  padding: 4px 10px;
   border-radius: 999px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   background: var(--stage-color-soft);
   color: var(--stage-color);
 }
 
 .stage-panel h2 {
   font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 28px;
+  font-weight: 500;
   margin: 0 0 6px;
+  color: var(--text);
 }
 
 .stage-sub {
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.6;
   margin: 0 0 28px;
   max-width: 52ch;
 }
@@ -316,17 +350,18 @@ textarea {
    Upload
    ----------------------------------------------------------------*/
 .dropzone {
-  border: 1.5px dashed var(--rule-strong);
+  border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 36px 32px;
   text-align: center;
-  background: var(--paper);
+  background: var(--surface-soft);
   transition: border-color 0.25s var(--ease-soft), background 0.25s var(--ease-soft), transform 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
 }
 
 .dropzone:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-card);
+  border-color: var(--text-soft);
 }
 
 .dropzone.drag-over {
@@ -338,7 +373,7 @@ textarea {
 
 .dropzone p {
   margin: 0 0 14px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-size: 14px;
 }
 
@@ -347,10 +382,10 @@ textarea {
 }
 
 .upload-filename {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 13px;
   margin-top: 14px;
-  color: var(--ink);
+  color: var(--gold);
 }
 
 textarea.html-editor {
@@ -358,10 +393,11 @@ textarea.html-editor {
   min-height: 160px;
   margin-top: 20px;
   padding: 16px 18px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
-  font-family: var(--font-mono);
+  background: var(--bg);
+  color: var(--text);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 12.5px;
   line-height: 1.5;
   resize: vertical;
@@ -376,11 +412,12 @@ textarea.html-editor:focus-visible {
 
 .field-label {
   display: block;
+  font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
   margin: 24px 0 8px;
 }
 
@@ -391,10 +428,11 @@ textarea.html-editor:focus-visible {
   border: none;
   border-radius: var(--radius-pill);
   padding: 12px 22px;
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft), opacity 0.15s ease;
+  transition: transform 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft), opacity 0.15s ease, background 0.2s var(--ease-soft);
 }
 
 .btn:active {
@@ -402,38 +440,41 @@ textarea.html-editor:focus-visible {
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--coral);
+  color: #14100b;
 }
 
 .btn-primary:hover:not(:disabled) {
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
+  background: #ea7050;
 }
 
 .btn-stage {
   background: var(--stage-color);
-  color: white;
+  color: #14100b;
 }
 
 .btn-stage:hover:not(:disabled) {
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
+  background: #ea7050;
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--ink-soft);
-  border: 1px solid var(--rule);
+  color: var(--text-soft);
+  border: 1px solid var(--border-strong);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  border-color: var(--rule-strong);
+  border-color: var(--gold);
+  color: var(--gold);
   transform: translateY(-2px);
 }
 
@@ -446,7 +487,7 @@ textarea.html-editor:focus-visible {
 
 .btn-hint {
   font-size: 13px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 /* ---------------------------------------------------------------
@@ -457,7 +498,7 @@ textarea.html-editor:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  background: var(--stage-languages-soft);
+  background: var(--gold-soft);
   border-radius: var(--radius-md);
   margin-bottom: 16px;
 }
@@ -469,16 +510,17 @@ textarea.html-editor:focus-visible {
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
+  color: var(--text);
 }
 
 .count-pill {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 12px;
-  background: var(--paper-raised);
+  font-weight: 600;
+  background: var(--surface);
   padding: 4px 10px;
   border-radius: 999px;
-  color: var(--stage-languages);
-  font-weight: 600;
+  color: var(--gold);
 }
 
 .language-grid {
@@ -488,9 +530,9 @@ textarea.html-editor:focus-visible {
   max-height: 340px;
   overflow-y: auto;
   padding: 8px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--paper-raised);
+  background: var(--surface-soft);
 }
 
 .language-check {
@@ -501,28 +543,29 @@ textarea.html-editor:focus-visible {
   border-radius: var(--radius-pill);
   cursor: pointer;
   font-size: 13.5px;
+  color: var(--text);
   transition: background 0.2s var(--ease-soft), transform 0.2s var(--ease-soft);
 }
 
 .language-check:hover {
-  background: var(--paper);
+  background: var(--surface);
   transform: translateX(2px);
 }
 
 .language-check .dir-tag {
   margin-left: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 10px;
-  color: var(--ink-soft);
-  opacity: 0.7;
+  color: var(--text-soft);
+  opacity: 0.8;
 }
 
 /* ---------------------------------------------------------------
    Approval stage + stamp signature element
    ----------------------------------------------------------------*/
 .approval-summary {
-  background: var(--paper-raised);
-  border: none;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   border-radius: var(--radius-lg);
   padding: 26px 28px;
@@ -543,23 +586,24 @@ textarea.html-editor:focus-visible {
 }
 
 .approval-summary dt {
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 .approval-summary dd {
   margin: 0;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
+  color: var(--text);
 }
 
 .cost-note {
   margin-top: 18px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background: var(--stage-approve-soft);
-  color: var(--ink);
+  background: var(--coral-soft);
+  color: var(--text);
   font-size: 13px;
-  border-left: 3px solid var(--stage-approve);
+  border-left: 3px solid var(--coral);
 }
 
 .stamp {
@@ -567,10 +611,11 @@ textarea.html-editor:focus-visible {
   top: 50%;
   right: 28px;
   transform: translateY(-50%) rotate(-9deg);
-  border: 3px double var(--stage-languages);
-  color: var(--stage-languages);
+  border: 3px double var(--gold);
+  color: var(--gold);
   font-family: var(--font-display);
   font-weight: 700;
+  font-style: italic;
   font-size: 20px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -583,12 +628,13 @@ textarea.html-editor:focus-visible {
 
 .stamp .date {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 10px;
   letter-spacing: 0.1em;
   text-align: center;
   margin-top: 2px;
   font-weight: 500;
+  font-style: normal;
 }
 
 @keyframes stamp-in {
@@ -619,22 +665,22 @@ textarea.html-editor:focus-visible {
 .progress-track {
   height: 8px;
   border-radius: 999px;
-  background: var(--rule);
+  background: var(--border);
   overflow: hidden;
   margin: 18px 0 10px;
 }
 
 .progress-fill {
   height: 100%;
-  background: var(--stage-approve);
+  background: var(--coral);
   border-radius: 999px;
   transition: width 0.6s var(--ease-soft);
 }
 
 .progress-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 12.5px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 /* ---------------------------------------------------------------
@@ -658,27 +704,30 @@ textarea.html-editor:focus-visible {
 .results-grid .specimen-card:nth-child(n+6) { animation-delay: 0.3s; }
 
 .specimen-card {
-  background: var(--paper-raised);
-  border: none;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   border-radius: var(--radius-md);
   padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: transform 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
+  transition: transform 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft), border-color 0.25s var(--ease-soft);
 }
 
 .specimen-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-card-hover);
+  border-color: var(--gold);
 }
 
 .specimen-word {
   font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 500;
+  font-style: italic;
   line-height: 1.2;
+  color: var(--text);
 }
 
 .specimen-meta {
@@ -686,18 +735,19 @@ textarea.html-editor:focus-visible {
   justify-content: space-between;
   align-items: baseline;
   font-size: 12.5px;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 .specimen-meta .code {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   text-transform: uppercase;
 }
 
 .specimen-download {
+  font-family: var(--font-ui);
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--stage-results);
+  color: var(--gold);
   text-decoration: none;
   align-self: flex-start;
 }
@@ -713,6 +763,7 @@ textarea.html-editor:focus-visible {
   border-radius: var(--radius-md);
   border-left: 3px solid var(--danger);
   font-size: 13px;
+  color: var(--text);
 }
 
 .failure-list h3 {
@@ -727,11 +778,13 @@ textarea.html-editor:focus-visible {
 }
 
 .mode-banner {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 11.5px;
-  background: var(--ink);
-  color: var(--paper);
-  padding: 6px 32px;
+  font-weight: 600;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--gold);
+  padding: 8px 32px;
   text-align: center;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
 }

@@ -132,24 +132,39 @@ export default function App() {
       )}
 
       <header className="app-header">
-        <p className="eyebrow">Global Doc Pipeline</p>
+        <p className="eyebrow">Axiom Net Zero · Global Doc Pipeline</p>
         <h1>One document, every language.</h1>
       </header>
 
       <div className="app-body">
         <nav className="stage-rail">
-          {STAGES.map((s, i) => (
-            <React.Fragment key={s.key}>
-              <div
-                className={`stage-node ${stageStatus(i)}`}
-                style={{ "--stage-color": `var(${s.color})`, "--stage-color-soft": `var(${s.soft})` }}
-              >
-                <span className="dot" />
-                <span className="label">{s.label}</span>
-              </div>
-              {i < STAGES.length - 1 && <div className="stage-connector" />}
-            </React.Fragment>
-          ))}
+          {STAGES.map((s, i) => {
+            const status = stageStatus(i);
+            const reachable = i <= stageIndex;
+            return (
+              <React.Fragment key={s.key}>
+                <div
+                  className={`stage-node ${status} ${reachable ? "clickable" : ""}`}
+                  style={{ "--stage-color": `var(${s.color})`, "--stage-color-soft": `var(${s.soft})` }}
+                  role={reachable ? "button" : undefined}
+                  tabIndex={reachable ? 0 : -1}
+                  aria-current={status === "active" ? "step" : undefined}
+                  aria-disabled={!reachable}
+                  onClick={() => reachable && setStageIndex(i)}
+                  onKeyDown={(e) => {
+                    if (reachable && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      setStageIndex(i);
+                    }
+                  }}
+                >
+                  <span className="dot" />
+                  <span className="label">{s.label}</span>
+                </div>
+                {i < STAGES.length - 1 && <div className="stage-connector" />}
+              </React.Fragment>
+            );
+          })}
 
           {job && (
             <div className="job-badge">
