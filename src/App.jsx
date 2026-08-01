@@ -142,7 +142,7 @@ export default function App() {
             <React.Fragment key={s.key}>
               <div
                 className={`stage-node ${stageStatus(i)}`}
-                style={{ "--stage-color": `var(${s.color})` }}
+                style={{ "--stage-color": `var(${s.color})`, "--stage-color-soft": `var(${s.soft})` }}
               >
                 <span className="dot" />
                 <span className="label">{s.label}</span>
@@ -172,46 +172,48 @@ export default function App() {
             </div>
           )}
 
-          {stageIndex === 0 && (
-            <UploadStage
-              sourceHtml={sourceHtml}
-              setSourceHtml={setSourceHtml}
-              fileName={fileName}
-              dragOver={dragOver}
-              setDragOver={setDragOver}
-              onFile={handleFile}
-              onNext={() => setStageIndex(1)}
-            />
-          )}
+          <div className="stage-content" key={stageIndex}>
+            {stageIndex === 0 && (
+              <UploadStage
+                sourceHtml={sourceHtml}
+                setSourceHtml={setSourceHtml}
+                fileName={fileName}
+                dragOver={dragOver}
+                setDragOver={setDragOver}
+                onFile={handleFile}
+                onNext={() => setStageIndex(1)}
+              />
+            )}
 
-          {stageIndex === 1 && (
-            <LanguagesStage
-              languages={languages}
-              selected={selected}
-              onToggle={toggleLanguage}
-              onToggleAll={toggleAll}
-              onBack={() => setStageIndex(0)}
-              onNext={goToApproval}
-            />
-          )}
+            {stageIndex === 1 && (
+              <LanguagesStage
+                languages={languages}
+                selected={selected}
+                onToggle={toggleLanguage}
+                onToggleAll={toggleAll}
+                onBack={() => setStageIndex(0)}
+                onNext={goToApproval}
+              />
+            )}
 
-          {stageIndex === 2 && job && (
-            <ApprovalStage
-              job={job}
-              approving={approving}
-              onApprove={approve}
-              onBack={() => setStageIndex(1)}
-            />
-          )}
+            {stageIndex === 2 && job && (
+              <ApprovalStage
+                job={job}
+                approving={approving}
+                onApprove={approve}
+                onBack={() => setStageIndex(1)}
+              />
+            )}
 
-          {stageIndex === 3 && (
-            <ResultsStage
-              job={job}
-              progress={progress}
-              results={results}
-              onStartOver={startOver}
-            />
-          )}
+            {stageIndex === 3 && (
+              <ResultsStage
+                job={job}
+                progress={progress}
+                results={results}
+                onStartOver={startOver}
+              />
+            )}
+          </div>
         </main>
       </div>
     </div>
