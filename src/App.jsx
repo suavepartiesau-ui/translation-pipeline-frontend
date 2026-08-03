@@ -2,10 +2,38 @@ import React, { useEffect, useRef, useState } from "react";
 import { api, USING_MOCK } from "./api.js";
 
 const STAGES = [
-  { key: "upload", label: "Upload", color: "--stage-upload", soft: "--stage-upload-soft" },
-  { key: "languages", label: "Languages", color: "--stage-languages", soft: "--stage-languages-soft" },
-  { key: "approve", label: "Approve", color: "--stage-approve", soft: "--stage-approve-soft" },
-  { key: "results", label: "Results", color: "--stage-results", soft: "--stage-results-soft" },
+  {
+    key: "upload",
+    label: "Upload",
+    color: "--stage-upload",
+    soft: "--stage-upload-soft",
+    preview:
+      "Upload the source HTML document you want translated — drag a file in or paste HTML directly. Nothing is sent anywhere at this step.",
+  },
+  {
+    key: "languages",
+    label: "Languages",
+    color: "--stage-languages",
+    soft: "--stage-languages-soft",
+    preview:
+      "Choose which languages this document will be translated into. This step is free to browse — no translation calls fire until the job is approved.",
+  },
+  {
+    key: "approve",
+    label: "Approve",
+    color: "--stage-approve",
+    soft: "--stage-approve-soft",
+    preview:
+      "Review the job — language count and what it will cost — before anything runs. This is the one step that actually starts spending.",
+  },
+  {
+    key: "results",
+    label: "Results",
+    color: "--stage-results",
+    soft: "--stage-results-soft",
+    preview:
+      "Watch translation and PDF rendering progress in real time, then download each finished language as soon as it completes.",
+  },
 ];
 
 const SAMPLE_HTML = `<!DOCTYPE html>
@@ -20,8 +48,15 @@ const SAMPLE_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const TOUR_STEP_MS = 3200;
+
 export default function App() {
+  // stageIndex = furthest stage the user has actually earned by real progress.
+  // viewIndex  = which stage panel is currently on screen (can move freely,
+  //              including into stages not yet reached, to show a preview).
   const [stageIndex, setStageIndex] = useState(0);
+  const [viewIndex, setViewIndex] = useState(0);
+
   const [sourceHtml, setSourceHtml] = useState(SAMPLE_HTML);
   const [dragOver, setDragOver] = useState(false);
   const [fileName, setFileName] = useState(null);
@@ -35,6 +70,13 @@ export default function App() {
   const [approving, setApproving] = useState(false);
   const [error, setError] = useState(null);
 
+  // Guided first-visit tour: auto-advances through the four stage
+  // previews before the user has touched anything. Any manual
+  // navigation (rail click, skip) ends it immediately.
+  const [tourActive, setTourActive] = useState(true);
+  const [tourIndex, setTourIndex] = useState(0);
+  const tourTimerRef = useRef(null);
+
   const pollRef = useRef(null);
 
   useEffect(() => {
@@ -45,12 +87,52 @@ export default function App() {
     return () => clearInterval(pollRef.current);
   }, []);
 
-  const currentStage = STAGES[stageIndex];
+  // Drive the visible panel from the tour while it's running, and
+  // auto-advance every TOUR_STEP_MS until it reaches the last stage.
+  useEffect(() => {
+    if (!tourActive) return;
+    setViewIndex(tourIndex);
+    clearTimeout(tourTimerRef.current);
+    if (tourIndex < STAGES.length - 1) {
+      tourTimerRef.current = setTimeout(() => {
+        setTourIndex((i) => i + 1);
+      }, TOUR_STEP_MS);
+    }
+    return () => clearTimeout(tourTimerRef.current);
+  }, [tourActive, tourIndex]);
 
-  function stageStatus(i) {
+  function endTour(landOn = 0) {
+    clearTimeout(tourTimerRef.current);
+    setTourActive(false);
+    setViewIndex(landOn);
+  }
+
+  function tourNext() {
+    if (tourIndex < STAGES.length - 1) {
+      setTourIndex((i) => i + 1);
+    } else {
+      endTour(0);
+    }
+  }
+
+  const currentStage = STAGES[viewIndex];
+  const viewingPreview = viewIndex > stageIndex;
+
+  function nodeStatus(i) {
     if (i < stageIndex) return "complete";
-    if (i === stageIndex) return "active";
-    return "upcoming";
+    if (i === viewIndex) return "active";
+    if (i <= stageIndex) return "reached";
+    return "locked";
+  }
+
+  function goToStage(i) {
+    if (tourActive) endTour(i);
+    setViewIndex(i);
+  }
+
+  function advanceTo(i) {
+    setStageIndex((s) => Math.max(s, i));
+    setViewIndex(i);
   }
 
   function handleFile(file) {
@@ -84,7 +166,7 @@ export default function App() {
       const codes = Array.from(selected);
       const res = await api.createJob(sourceHtml, codes);
       setJob(res);
-      setStageIndex(2);
+      advanceTo(2);
     } catch (e) {
       setError(e.message);
     }
@@ -95,7 +177,7 @@ export default function App() {
     setApproving(true);
     try {
       await api.approveJob(job.job_id);
-      setStageIndex(3);
+      advanceTo(3);
       setJob((j) => ({ ...j, status: "processing" }));
       pollRef.current = setInterval(async () => {
         const s = await api.getStatus(job.job_id);
@@ -116,6 +198,7 @@ export default function App() {
   function startOver() {
     clearInterval(pollRef.current);
     setStageIndex(0);
+    setViewIndex(0);
     setJob(null);
     setResults(null);
     setSelected(new Set());
@@ -139,27 +222,26 @@ export default function App() {
       <div className="app-body">
         <nav className="stage-rail">
           {STAGES.map((s, i) => {
-            const status = stageStatus(i);
-            const reachable = i <= stageIndex;
+            const status = nodeStatus(i);
             return (
               <React.Fragment key={s.key}>
                 <div
-                  className={`stage-node ${status} ${reachable ? "clickable" : ""}`}
+                  className={`stage-node clickable ${status}`}
                   style={{ "--stage-color": `var(${s.color})`, "--stage-color-soft": `var(${s.soft})` }}
-                  role={reachable ? "button" : undefined}
-                  tabIndex={reachable ? 0 : -1}
+                  role="button"
+                  tabIndex={0}
                   aria-current={status === "active" ? "step" : undefined}
-                  aria-disabled={!reachable}
-                  onClick={() => reachable && setStageIndex(i)}
+                  onClick={() => goToStage(i)}
                   onKeyDown={(e) => {
-                    if (reachable && (e.key === "Enter" || e.key === " ")) {
+                    if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setStageIndex(i);
+                      goToStage(i);
                     }
                   }}
                 >
                   <span className="dot" />
                   <span className="label">{s.label}</span>
+                  {status === "locked" && <span className="lock-hint">preview</span>}
                 </div>
                 {i < STAGES.length - 1 && <div className="stage-connector" />}
               </React.Fragment>
@@ -181,14 +263,25 @@ export default function App() {
             "--stage-color-soft": `var(${currentStage.soft})`,
           }}
         >
+          {tourActive && (
+            <TourCallout
+              index={tourIndex}
+              total={STAGES.length}
+              onNext={tourNext}
+              onSkip={() => endTour(0)}
+            />
+          )}
+
           {error && (
             <div className="cost-note" style={{ borderLeftColor: "var(--danger)", background: "var(--danger-soft)", marginBottom: 20 }}>
               {error}
             </div>
           )}
 
-          <div className="stage-content" key={stageIndex}>
-            {stageIndex === 0 && (
+          <div className="stage-content" key={`${viewIndex}-${viewingPreview}`}>
+            {viewingPreview && <StagePreview stage={currentStage} index={viewIndex} />}
+
+            {!viewingPreview && viewIndex === 0 && (
               <UploadStage
                 sourceHtml={sourceHtml}
                 setSourceHtml={setSourceHtml}
@@ -196,31 +289,31 @@ export default function App() {
                 dragOver={dragOver}
                 setDragOver={setDragOver}
                 onFile={handleFile}
-                onNext={() => setStageIndex(1)}
+                onNext={() => advanceTo(1)}
               />
             )}
 
-            {stageIndex === 1 && (
+            {!viewingPreview && viewIndex === 1 && (
               <LanguagesStage
                 languages={languages}
                 selected={selected}
                 onToggle={toggleLanguage}
                 onToggleAll={toggleAll}
-                onBack={() => setStageIndex(0)}
+                onBack={() => setViewIndex(0)}
                 onNext={goToApproval}
               />
             )}
 
-            {stageIndex === 2 && job && (
+            {!viewingPreview && viewIndex === 2 && job && (
               <ApprovalStage
                 job={job}
                 approving={approving}
                 onApprove={approve}
-                onBack={() => setStageIndex(1)}
+                onBack={() => setViewIndex(1)}
               />
             )}
 
-            {stageIndex === 3 && (
+            {!viewingPreview && viewIndex === 3 && (
               <ResultsStage
                 job={job}
                 progress={progress}
@@ -232,6 +325,39 @@ export default function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+function TourCallout({ index, total, onNext, onSkip }) {
+  return (
+    <div className="tour-callout" role="status">
+      <span className="tour-progress">
+        {index + 1} / {total}
+      </span>
+      <p>A quick look at each stage before you start — nothing here is live yet.</p>
+      <div className="tour-actions">
+        <button className="btn btn-ghost btn-sm" onClick={onSkip}>
+          Skip
+        </button>
+        <button className="btn btn-stage btn-sm" onClick={onNext}>
+          {index === total - 1 ? "Start" : "Next"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function StagePreview({ stage, index }) {
+  return (
+    <>
+      <div className="stage-heading">
+        <span className="stage-chip">Stage {index + 1}</span>
+        <span className="preview-chip">Preview</span>
+      </div>
+      <h2>{stage.label}</h2>
+      <p className="stage-sub">{stage.preview}</p>
+      <div className="preview-lock-note">Complete the steps before this one to unlock it.</div>
+    </>
   );
 }
 
@@ -341,8 +467,6 @@ function LanguagesStage({ languages, selected, onToggle, onToggleAll, onBack, on
 }
 
 function ApprovalStage({ job, approving, onApprove, onBack }) {
-  const [justViewed] = useState(true);
-
   return (
     <>
       <div className="stage-heading">
