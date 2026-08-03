@@ -8,7 +8,7 @@ const STAGES = [
     color: "--stage-upload",
     soft: "--stage-upload-soft",
     preview:
-      "Upload the source HTML document you want translated — drag a file in or paste HTML directly. Nothing is sent anywhere at this step.",
+      "Intake for the source document — the case note, protocol, or patient-facing material that needs to reach an international audience. This is presenting the record; nothing is processed yet.",
   },
   {
     key: "languages",
@@ -16,7 +16,7 @@ const STAGES = [
     color: "--stage-languages",
     soft: "--stage-languages-soft",
     preview:
-      "Choose which languages this document will be translated into. This step is free to browse — no translation calls fire until the job is approved.",
+      "Specify which languages the document needs to reach — additional sites, referring colleagues abroad, or patients being treated in another jurisdiction. Still no cost incurred at this point.",
   },
   {
     key: "approve",
@@ -24,7 +24,7 @@ const STAGES = [
     color: "--stage-approve",
     soft: "--stage-approve-soft",
     preview:
-      "Review the job — language count and what it will cost — before anything runs. This is the one step that actually starts spending.",
+      "Sign-off before committing resources — full language count and cost laid out before anything runs, the same discipline as authorising a test or a treatment plan before it proceeds.",
   },
   {
     key: "results",
@@ -32,7 +32,7 @@ const STAGES = [
     color: "--stage-results",
     soft: "--stage-results-soft",
     preview:
-      "Watch translation and PDF rendering progress in real time, then download each finished language as soon as it completes.",
+      "Each completed translation, checked language by language before release — the same verification you'd apply to a report before it goes back to a patient or a colleague.",
   },
 ];
 
