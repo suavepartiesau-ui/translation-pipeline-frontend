@@ -242,6 +242,21 @@ textarea {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--stage-color, var(--coral)) 25%, transparent);
 }
 
+.stage-node.locked .dot {
+  background: transparent;
+  border: 1.5px solid var(--border-strong);
+}
+
+.stage-node.locked .label {
+  color: var(--text-soft);
+  opacity: 0.7;
+}
+
+.stage-node.locked.active .label {
+  opacity: 1;
+  color: var(--text);
+}
+
 .stage-connector {
   width: 1px;
   height: 16px;
@@ -344,6 +359,82 @@ textarea {
   line-height: 1.6;
   margin: 0 0 28px;
   max-width: 52ch;
+}
+
+/* ---------------------------------------------------------------
+   Stage preview (locked steps, browsable but not yet unlocked)
+   ----------------------------------------------------------------*/
+.preview-chip {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+}
+
+.preview-lock-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.preview-lock-note::before {
+  content: "🔒";
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* ---------------------------------------------------------------
+   First-visit guided tour callout
+   ----------------------------------------------------------------*/
+.tour-callout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.tour-callout p {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.tour-progress {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .tour-callout {
+    flex-wrap: wrap;
+  }
+  .tour-callout p {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+.tour-nav {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
 }
 
 /* ---------------------------------------------------------------

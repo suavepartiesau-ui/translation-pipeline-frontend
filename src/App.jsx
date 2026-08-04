@@ -241,7 +241,6 @@ export default function App() {
                 >
                   <span className="dot" />
                   <span className="label">{s.label}</span>
-                  {status === "locked" && <span className="lock-hint">preview</span>}
                 </div>
                 {i < STAGES.length - 1 && <div className="stage-connector" />}
               </React.Fragment>
@@ -263,14 +262,7 @@ export default function App() {
             "--stage-color-soft": `var(${currentStage.soft})`,
           }}
         >
-          {tourActive && (
-            <TourCallout
-              index={tourIndex}
-              total={STAGES.length}
-              onNext={tourNext}
-              onSkip={() => endTour(0)}
-            />
-          )}
+          {tourActive && <TourCallout index={tourIndex} total={STAGES.length} />}
 
           {error && (
             <div className="cost-note" style={{ borderLeftColor: "var(--danger)", background: "var(--danger-soft)", marginBottom: 20 }}>
@@ -321,6 +313,17 @@ export default function App() {
                 onStartOver={startOver}
               />
             )}
+
+            {tourActive && (
+              <div className="btn-row tour-nav">
+                <button className="btn btn-ghost" onClick={() => endTour(0)}>
+                  Skip
+                </button>
+                <button className="btn btn-stage" onClick={tourNext}>
+                  {tourIndex === STAGES.length - 1 ? "Start" : "Next"}
+                </button>
+              </div>
+            )}
           </div>
         </main>
       </div>
@@ -328,21 +331,13 @@ export default function App() {
   );
 }
 
-function TourCallout({ index, total, onNext, onSkip }) {
+function TourCallout({ index, total }) {
   return (
     <div className="tour-callout" role="status">
       <span className="tour-progress">
         {index + 1} / {total}
       </span>
       <p>A quick look at each stage before you start — nothing here is live yet.</p>
-      <div className="tour-actions">
-        <button className="btn btn-ghost btn-sm" onClick={onSkip}>
-          Skip
-        </button>
-        <button className="btn btn-stage btn-sm" onClick={onNext}>
-          {index === total - 1 ? "Start" : "Next"}
-        </button>
-      </div>
     </div>
   );
 }
